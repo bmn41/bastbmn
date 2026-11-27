@@ -31,13 +31,19 @@
     /* LOGIN PAGE MODERN */
     #login-page {
       min-height: 100vh;
+      width: 100%;
       margin-top: 0 !important;
-      padding-top: 0 !important;
+      padding: 20px !important;
       max-width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       background: radial-gradient(circle at top right, #1e3a8a 0%, #0a2540 55%, #061526 100%);
+    }
+    #login-page .row {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
     }
     #login-page .card {
       background: rgba(255, 255, 255, 0.96);
@@ -713,6 +719,10 @@
             <button type="button" class="btn btn-primary btn-lg fw-bold" onclick="submitDocTemplate('BAST_Kendaraan_Dinas')"><i class="bi bi-save"></i> SIMPAN & CETAK KENDARAAN</button>
           </div>
         </div>
+    </div> <!-- penutup col-md-9 col-lg-10 -->
+  </div> <!-- penutup row g-0 -->
+</div> <!-- penutup main-page -->
+
 <div class="chat-fab position-fixed" id="chat-fab" onclick="toggleChatWindow()">
   <i class="bi bi-chat-dots-fill"></i>
   <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light" id="chat-badge-main" style="display:none; font-size: 0.75rem;">
@@ -2132,8 +2142,10 @@ function renderAdminThreadList(threads) {
     if (!userSession) return;
     if (chatPolling) clearInterval(chatPolling);
     if (heartbeatPolling) clearInterval(heartbeatPolling);
-    localStorage.removeItem('bastUser'); sessionStorage.clear(); userSession = null;
-    Swal.fire({ title: 'Sesi Berakhir!', text: 'Anda telah logout otomatis (Idle 10 Menit).', icon: 'warning', confirmButtonText: 'Login Kembali', allowOutsideClick: false, allowEscapeKey: false }).Swal.fire({
+    localStorage.removeItem('bastUser');
+    sessionStorage.clear();
+    userSession = null;
+    Swal.fire({
       title: 'Sesi Berakhir!',
       text: 'Anda telah logout otomatis (Idle 10 Menit).',
       icon: 'warning',
