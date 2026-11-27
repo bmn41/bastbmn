@@ -788,7 +788,14 @@
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: prop, args: args })
           })
-          .then(res => res.json())
+          .then(async res => {
+            const rawText = await res.text();
+            try {
+              return JSON.parse(rawText);
+            } catch (e) {
+              throw new Error('Server tidak mengembalikan JSON (HTTP ' + res.status + '). Cek https://bastbmn.pages.dev/api');
+            }
+          })
           .then(json => {
             if (json.ok) {
               if (typeof onSuccess === 'function') onSuccess(json.data);
@@ -802,9 +809,6 @@
             if (typeof onFailure === 'function') onFailure(err);
             else console.error('Network Error [' + prop + ']:', err);
           });
-        };
-      }
-    });
   }
 
   window.google = {
@@ -1968,9 +1972,12 @@ function resetAllTemplateForms() {
     startChatPolling();
   };
 
+  let isFetchingChat = false;
+
   function startChatPolling() {
-    if(chatPolling) clearInterval(chatPolling);
-    fetchChatUpdates(); chatPolling = setInterval(fetchChatUpdates, 2000); 
+    if (chatPolling) clearInterval(chatPolling);
+    fetchChatUpdates();
+    chatPolling = setInterval(fetchChatUpdates, 10000); // Cek tiap 10 detik agar GAS tidak overload
   }
 
   function toggleChatWindow() {
@@ -1985,7 +1992,6 @@ function resetAllTemplateForms() {
       widget.classList.add('open');
       fab.style.display = 'none';
       
-      // 🚀 RENDER KILAT: Tampilkan UI dari memori seketika tanpa menunggu server!
       if (!activeChatUser && listSemuaUser.length > 0) { 
         renderContactList(lastUnreadMap); 
       } else if (activeChatUser && cachedMessagesPerUser[activeChatUser]) {
@@ -1997,14 +2003,19 @@ function resetAllTemplateForms() {
   }
 
   function fetchChatUpdates() {
-    if(!userSession || isSendingChat) return;
+    if (!userSession || isSendingChat || isFetchingChat) return;
+    isFetchingChat = true;
     google.script.run
-      .withSuccessHandler(handleChatUpdates)
-      // 🔴 PENGAMAN INTERNET MATI: Alihkan ke fungsi error agar UI tidak stuck loading
-      .withFailureHandler(err => handleChatUpdates({error: true, message: err.message}))
+      .withSuccessHandler(res => {
+        isFetchingChat = false;
+        handleChatUpdates(res);
+      })
+      .withFailureHandler(err => {
+        isFetchingChat = false;
+        handleChatUpdates({ error: true, message: err.message });
+      })
       .getChatUpdates(userSession.nama, activeChatUser);
   }
-
   function handleChatUpdates(res) {
   if (!res || res.error) return;
 
