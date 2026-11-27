@@ -809,6 +809,9 @@
             if (typeof onFailure === 'function') onFailure(err);
             else console.error('Network Error [' + prop + ']:', err);
           });
+        };
+      }
+    });
   }
 
   window.google = {
@@ -816,7 +819,6 @@
       get run() { return createGasRunner(); }
     }
   };
-
   // =================================================================
   // 2. KONFIGURASI NAMA TASKBAR & LINK URL PER MENU
   // =================================================================
